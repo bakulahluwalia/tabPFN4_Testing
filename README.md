@@ -1,22 +1,44 @@
 ## Overview
 
+This project benchmarks **TabPFN-3.5** and **TabPFN-4** on a large **sanitized synthetic workflow dataset** inspired by enterprise marketing operations. The goal is to study what happens when training data scales and whether TabPFN-4 improves the practical speed/quality tradeoff on a business-recognizable prediction task.
+
+Our benchmark task is a **binary delay-risk classification problem**. In a real marketing organization, workflow execution spans regions, campaigns, analytics, content, localization, and launch operations. At production scale, that can easily grow to millions of workflow-like records. This makes tabular foundation models especially interesting: the more operational history and workflow structure the model can see, the more useful it can become for risk detection and execution planning.
+
+## Track
+
+**Get the most out of it**
+
 We studied how predictive quality and runtime change as training data scales, while also comparing **TabPFN-3.5** and **TabPFN-4** on the same benchmark workflow.
 
-## Project summary
+## Results at a glance
 
-This project benchmarks hosted TabPFN cloud inference on a large **sanitized synthetic workflow dataset** inspired by enterprise work-management structures. The benchmark task is a **binary delay-risk classification problem** using a fixed target and a leakage-safe feature set.
+- At **500K training rows**, **TabPFN-4 matched TabPFN-3.5 on Accuracy, ROC-AUC, and F1**
+- At the same 500K benchmark size, **TabPFN-4 was ~15.4x faster**
+- At **1M training rows**, **TabPFN-4 completed successfully** and achieved perfect classification metrics on this synthetic benchmark task
+- Larger-scale hosted runs exposed practical cloud constraints, including usage limits and hosted row caps, which are reported honestly below
 
-The benchmark was designed to test:
+## Why this matters for marketing operations
 
-- whether more rows improve predictive quality
-- whether TabPFN-4 changes runtime behavior materially versus TabPFN-3.5
-- what practical execution limits appear when scaling larger cloud runs
+For a marketing organization running global campaigns and large execution programs, the ability to score delay risk across an entire operational table is strategically powerful. A production-grade version of this workflow could support:
+
+- earlier detection of execution bottlenecks
+- better prioritization of high-risk work
+- faster feedback loops for leadership dashboards
+- full-table inference without aggressive manual sampling
+
+The biggest takeaway from this benchmark is that **TabPFN-4 makes this kind of large-scale operational intelligence much more realistic** by preserving model quality while materially reducing runtime.
 
 ## Dataset
 
 The dataset is **synthetic and sanitized**, derived from the structure of private workflow/task data but stripped of sensitive and identifying information.
 
-### Target
+### Public dataset included
+
+- `wrike_benchmark_public_under25mb.csv`
+
+This smaller public dataset is included for submission convenience. The completed benchmark runs were executed on larger benchmark-safe dataset variants generated from the same sanitized workflow structure.
+
+### Prediction target
 
 - `benchmark_target_delay`
 
@@ -68,19 +90,27 @@ The dataset is **synthetic and sanitized**, derived from the structure of privat
 | TabPFN-3.5 | 0.999856 | 1.00000 | 0.99979 | 1130.45 | 1560.55 |
 | TabPFN-4 | 0.999856 | 1.00000 | 0.99979 | 73.35 | 1699.38 |
 
+### 1M training rows
+
+| Model | Accuracy | ROC-AUC | F1 | Runtime (s) | Peak RAM (MB) |
+|---|---:|---:|---:|---:|---:|
+| TabPFN-4 | 1.00000 | 1.00000 | 1.00000 | 237.57 | 2467.03 |
+
 ## Attempted larger runs
 
 ### 1M training rows
 
-- failed due to hosted service daily usage limit (`HTTP 429`)
+- TabPFN-3.5 was not confirmed completed in the final captured output
 
 ### 5M training rows
 
 - failed because the hosted environment rejected train rows above approximately **1.1M**
+- later retry attempts also hit hosted usage limits
 
 ### 10M training rows
 
 - failed because the hosted environment rejected train rows above approximately **1.1M**
+- later retry attempts also hit hosted usage limits
 
 ## What the extra rows bought us
 
@@ -91,8 +121,71 @@ The clearest result is at **500K training rows**:
 - identical Accuracy, ROC-AUC, and F1 between TabPFN-3.5 and TabPFN-4
 - **TabPFN-4 runtime: 73.35s**
 - **TabPFN-3.5 runtime: 1130.45s**
+- **TabPFN-4 was ~15.4x faster** on the largest completed side-by-side benchmark
 
-This shows a strong practical improvement in execution speed while preserving model quality.
+This is the strongest production-facing outcome of the benchmark.
+
+## How to run
+
+### Prerequisites
+
+- Python **3.11**
+- a valid **TabPFN cloud token**
+- `pip`
+
+### Install dependencies
+
+```bash
+python3.11 -m venv .venv311
+source .venv311/bin/activate
+pip install -r requirements.txt
+pip install openpyxl xlrd
+```
+
+### Set your TabPFN token
+
+```bash
+export TABPFN_TOKEN="YOUR_TOKEN_HERE"
+```
+
+Or:
+
+```bash
+export TABPFN_API_KEY="YOUR_TOKEN_HERE"
+export TABPFN_TOKEN="$TABPFN_API_KEY"
+```
+
+### Run a direct side-by-side comparison
+
+```bash
+python scripts/run_cloud_comparison.py \
+  --dataset-id 1ca2dde77687 \
+  --dataset-path backend/storage/datasets/1ca2dde77687.csv \
+  --train-rows 5000
+```
+
+### Run a single model at a specific scale
+
+```bash
+python scripts/run_single_model_benchmark.py \
+  --dataset-id 2aecca06a729 \
+  --dataset-path backend/storage/datasets/2aecca06a729.csv \
+  --train-rows 1000000 \
+  --model-variant tabpfn-4
+```
+
+### Run the full benchmark workflow
+
+```bash
+python scripts/run_full_cloud_benchmark.py
+```
+
+This writes:
+
+- HTML report
+- CSV summary
+- JSON summary
+- graphs
 
 ## Reproducibility
 
@@ -100,6 +193,7 @@ This shows a strong practical improvement in execution speed while preserving mo
 
 - `scripts/run_cloud_comparison.py`
 - `scripts/run_full_cloud_benchmark.py`
+- `scripts/run_single_model_benchmark.py`
 
 ### Environment
 
@@ -108,6 +202,21 @@ This shows a strong practical improvement in execution speed while preserving mo
 - fixed seed
 - fixed feature set
 - fixed target column
+
+## Output artifacts
+
+Generated benchmark outputs include:
+
+- HTML report
+- CSV summary
+- JSON summary
+- graph PNGs
+
+Example artifacts from this submission:
+
+- `benchmark_report_self_contained.html`
+- `benchmark_summary_20261201T200119Z.csv`
+- `benchmark_summary_20261201T200119Z.json`
 
 ## Honest reporting statement
 
