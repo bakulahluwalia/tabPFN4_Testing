@@ -1,8 +1,4 @@
-# Wrike Executive Intelligence – Final Hackathon Submission
-
-## Track
-
-**Get the most out of it**
+## Overview
 
 We studied how predictive quality and runtime change as training data scales, while also comparing **TabPFN-3.5** and **TabPFN-4** on the same benchmark workflow.
 
