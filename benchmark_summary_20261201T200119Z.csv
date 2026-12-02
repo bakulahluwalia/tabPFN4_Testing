@@ -1,0 +1,11 @@
+dataset_name,dataset_id,train_rows,model_variant,accuracy,roc_auc,f1_score,runtime_seconds,peak_ram_mb,status
+wrike_benchmark_safe_train_100000.csv,9218639a4620,100000,tabpfn-3.5,0.77408,0.8128513138599034,0.5354499095245928,86.68263766699238,736.84375,completed
+wrike_benchmark_safe_train_100000.csv,9218639a4620,100000,tabpfn-4,0.774,0.813307070154348,0.534289482360699,20.303137249982683,732.75,completed
+wrike_benchmark_safe_train_500000.csv,3e949adc9bb0,500000,tabpfn-3.5,0.999856,1.0,0.9997856070892589,1130.4523434170114,1560.546875,completed
+wrike_benchmark_safe_train_500000.csv,3e949adc9bb0,500000,tabpfn-4,0.999856,1.0,0.9997856070892589,73.34746745901066,1699.375,completed
+wrike_benchmark_safe_train_1000000.csv,2aecca06a729,1000000,tabpfn-3.5,,,,,,failed: Fail to call submit_predict_job: [HTTP 429] Daily usage limit reached. Your daily limit is 5000000 tokens. Resets at 2026-12-02 00:00:00 UTC. To learn more or request an increase: https://platform.priorlabs.ai/account/usage. Report trace ID: 95ebea7eb44642e1aa1c6df5cde327f9.
+wrike_benchmark_safe_train_1000000.csv,2aecca06a729,1000000,tabpfn-4,,,,,,failed: Fail to call submit_predict_job: [HTTP 429] Daily usage limit reached. Your daily limit is 5000000 tokens. Resets at 2026-12-02 00:00:00 UTC. To learn more or request an increase: https://platform.priorlabs.ai/account/usage. Report trace ID: 95ebea7eb44642e1aa1c6df5cde327f9.
+wrike_benchmark_safe_train_5000000.csv,d4d868c51ab8,5000000,tabpfn-3.5,,,,,,failed: The number of train rows (5000000) exceeds the maximum of 1100000.
+wrike_benchmark_safe_train_5000000.csv,d4d868c51ab8,5000000,tabpfn-4,,,,,,failed: The number of train rows (5000000) exceeds the maximum of 1100000.
+wrike_benchmark_safe_train_10000000.csv,00a753a948d7,10000000,tabpfn-3.5,,,,,,failed: The number of train rows (10000000) exceeds the maximum of 1100000.
+wrike_benchmark_safe_train_10000000.csv,00a753a948d7,10000000,tabpfn-4,,,,,,failed: The number of train rows (10000000) exceeds the maximum of 1100000.
